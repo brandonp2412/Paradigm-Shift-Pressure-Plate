@@ -224,7 +224,7 @@ Future<void> _capture(
   expect(find.byType(Scaffold), findsOneWidget);
 
   final supportsScreenshotCapture =
-      defaultTargetPlatform == TargetPlatform.android ||
+      kIsWeb || defaultTargetPlatform == TargetPlatform.android ||
       defaultTargetPlatform == TargetPlatform.iOS;
   if (!supportsScreenshotCapture) return;
 
