@@ -53,12 +53,15 @@ The optional Python smoke client reads `credentials.json`, which is ignored by G
 
 The screenshot suite lives in `app/integration_test/screenshot_test.dart`.
 
-GitHub Actions launches a clean Android emulator, renders the UI using synthetic fixture data, writes the images in `docs/screenshots/`, and commits changed screenshots back to `main`. Changes limited to the generated screenshot directory do not trigger the workflow again.
+GitHub Actions launches headless Chromium, renders the UI using synthetic fixture data, writes the images in `docs/screenshots/`, and commits changed screenshots back to `main`. Changes limited to the generated screenshot directory do not trigger the workflow again.
 
-Run it locally with an Android device or emulator:
+Run it locally from the repository root:
 
 ```bash
-./scripts/ci-screenshots.sh <adb-device-id>
+(cd app && flutter pub get && flutter build web --release --no-wasm-dry-run --no-web-resources-cdn --target=integration_test/screenshot_test.dart)
+python -m pip install patchright==1.64.4
+python -m patchright install chromium
+python scripts/capture-screenshots.py --web app/build/web --output /tmp/pressure-plate-screenshots
 ```
 
 ## Protocol interoperability

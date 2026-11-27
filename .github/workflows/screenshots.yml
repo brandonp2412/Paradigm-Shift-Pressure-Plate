@@ -6,7 +6,6 @@ on:
       - main
     paths:
       - 'app/**'
-      - 'scripts/ci-screenshots.sh'
       - 'scripts/capture-screenshots.py'
       - '.github/workflows/screenshots.yml'
   workflow_dispatch:
