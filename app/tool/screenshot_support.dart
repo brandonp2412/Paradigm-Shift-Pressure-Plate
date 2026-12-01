@@ -21,7 +21,6 @@ class Profile {
   int get pixelHeight => (height * scale).round();
 }
 
-const appName = "Pressure Plate";
 const profiles = {
   "phoneScreenshots": Profile(
     450,
@@ -38,51 +37,10 @@ const List<String> storeFiles = [
   "availability.png",
   "controls.png",
 ];
-const List<String> fullFiles = [];
-const List<String> storeNames = [];
-const Map<String, String> locales = {"en": "en-US"};
-const Map<String, String> themes = {};
-const Map<String, Map<String, String>> sceneGroups = {};
-const localized = false;
-const catalogue = false;
-const cameraSupported = false;
-Set<String> expectedNames(
-  String theme,
-  String profile,
-  String locale,
-  List<String> states,
-  bool camera,
-) {
-  if (camera) return {for (var i = 1; i <= 4; i++) '${i}_en-US.png'};
-  if (theme == 'store') {
-    return localized
-        ? {for (var i = 1; i <= 8; i++) '${i}_${locales[locale]}.png'}
-        : storeFiles.toSet();
-  }
-  if (catalogue) {
-    return {
-      for (final group in sceneGroups.values)
-        for (final scene in group.keys)
-          if (scene != 'full-screen-board' || profile == 'phoneScreenshots')
-            '$scene.png',
-    };
-  }
-  if (states.isNotEmpty) return {for (final state in states) 'full-$state.png'};
-  return fullFiles.toSet();
-}
+Set<String> expectedNames() => storeFiles.toSet();
+Directory captureDirectory(Directory root, String profile) =>
+    Directory(p.join(root.path, profile));
 
-Directory captureDirectory(Directory root, String theme, String profile) =>
-    Directory(
-      p.join(
-        root.path,
-        theme == 'store' || catalogue
-            ? ''
-            : localized || theme != 'dark'
-            ? p.join('full', theme)
-            : 'full',
-        profile,
-      ),
-    );
 void validatePng(List<int> bytes, Profile profile) {
   if (bytes.length < 26 ||
       bytes.length > 8 * 1024 * 1024 ||
