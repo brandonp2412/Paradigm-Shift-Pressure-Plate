@@ -59,9 +59,8 @@ Run it locally from the repository root:
 
 ```bash
 (cd app && flutter pub get && flutter build web --release --no-wasm-dry-run --no-web-resources-cdn --target=integration_test/screenshot_test.dart)
-python -m pip install patchright==1.64.4
-python -m patchright install chromium
-python scripts/capture-screenshots.py --web app/build/web --output /tmp/pressure-plate-screenshots
+# Install matching Chrome and ChromeDriver before running.
+(cd app && dart run tool/capture_screenshots.dart --web build/web --output /tmp/pressure-plate-screenshots)
 ```
 
 ## Protocol interoperability
