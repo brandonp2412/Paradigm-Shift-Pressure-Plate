@@ -1,16 +1,13 @@
 name: Android release
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: android-release-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
 jobs:
@@ -21,6 +18,15 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7.0.1
+
+      - name: Require handwritten notes and bump the version
+        run: |
+          test "$GITHUB_REF" = refs/heads/main
+          version="$(scripts/next_version.sh)"
+          python3 scripts/release_notes.py "release-notes/$version.txt"
+          build="$(sed -n 's/^version: [^+]*+//p' app/pubspec.yaml)"
+          sed -i "s/^version: .*/version: $version+$((build + 1))/" app/pubspec.yaml
+          echo "VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Set up Java
         uses: actions/setup-java@v6.0.0
@@ -84,9 +90,13 @@ jobs:
           compression-level: 0
           retention-days: 30
 
-      - name: Publish GitHub release
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Commit, tag and publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" app/build/floorsense-arm64.apk             --target "$GITHUB_SHA"             --title "$GITHUB_REF_NAME"             --generate-notes
+          git config user.email "action@github.com"
+          git config user.name "GitHub Action"
+          git commit -m "Release $VERSION [skip ci]" app/pubspec.yaml
+          git tag "v$VERSION"
+          git push --atomic origin HEAD:main "refs/tags/v$VERSION"
+          gh release create "v$VERSION" app/build/floorsense-arm64.apk --verify-tag --title "v$VERSION" --notes-file "release-notes/$VERSION.txt"
